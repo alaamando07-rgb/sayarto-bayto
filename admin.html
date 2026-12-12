@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة الإدارة | SAYARTO & BAYTO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen antialiased">
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="adminLoginScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="glass-panel-strong auth-morph-card rounded-[2rem] max-w-md w-full p-6 sm:p-8 border border-[#c94717]/30 relative overflow-hidden">
+            <div class="auth-glow-orb pointer-events-none"></div>
+            <div class="flex justify-between items-center mb-6 relative z-10">
+                <div class="flex items-center gap-3">
+                    <img id="adminLoginLogoImg" src="sayarto123.png" data-alt-src="C:\Users\User\OneDrive\Desktop\sayarto\sayarto123.png" alt="Logo" class="w-11 h-11 rounded-2xl object-cover bg-[#0f172a]" onerror="handleLogoError(this)">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-black">بوابة الإدارة</h1>
+                        <p class="text-xs opacity-60 font-en mt-0.5">SAYARTO & BAYTO Control</p>
+                    </div>
+                </div>
+                <button onclick="toggleTheme()" class="glass-icon-btn w-10 h-10 rounded-full nav-pill flex items-center justify-center text-sm">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4 relative z-10">
+                <input type="text" id="adm_user" value="" required autocomplete="off" placeholder="اسم المستخدم" class="glass-input w-full">
+                <input type="password" id="adm_pass" value="" required autocomplete="new-password" placeholder="كلمة السر" class="glass-input w-full">
+                <button type="submit" class="w-full brand-accent-bg font-extrabold py-3.5 rounded-2xl shadow-lg text-xs transition">دخول لوحة التحكم</button>
+                <a href="index.html" class="block text-center text-xs font-bold opacity-70 hover:opacity-100 mt-2">← العودة للمنصة</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- لوحة التحكم مع شريط أيقونات جانبي مستقل وتفرعات منظمة -->
+    <div id="adminDashboard" class="hidden min-h-screen flex flex-col">
+        <!-- الشريط العلوي -->
+        <header class="sticky top-0 z-40 glass-panel-strong border-b border-black/10 dark:border-white/10 px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="toggleAdminSidebar()" title="توسيع / طي القائمة الجانبية" class="glass-icon-btn w-9 h-9 rounded-xl nav-pill flex items-center justify-center text-xs">
+                    <i id="sidebarToggleIcon" class="fa-solid fa-bars-staggered text-[#c94717]"></i>
+                </button>
+                <img id="adminDashLogoImg" src="sayarto123.png" data-alt-src="C:\Users\User\OneDrive\Desktop\sayarto\sayarto123.png" alt="Logo" class="w-10 h-10 rounded-xl object-cover bg-[#0f172a]" onerror="handleLogoError(this)">
+                <div>
+                    <div class="font-extrabold text-xs sm:text-sm">لوحة التحكم المركزية</div>
+                    <div id="currentAdminBadge" class="text-[11px] text-[#c94717] font-bold"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- إشعارات الإدارة (العداد فوق الزاوية العلوية دائماً) -->
+                <div class="relative z-50">
+                    <button onclick="toggleAdminNotifications()" class="glass-icon-btn w-9 h-9 rounded-full nav-pill flex items-center justify-center text-xs relative overflow-visible" title="إشعارات الإدارة">
+                        <i class="fa-regular fa-bell"></i>
+                        <span id="adminNotifBadge" class="notif-badge-top hidden">0</span>
+                    </button>
+                    <div id="adminNotifDropdown" class="hidden fixed sm:absolute left-3 right-3 sm:right-auto sm:left-0 mt-2 sm:w-80 glass-panel-strong rounded-3xl p-4 z-[95] border border-[#c94717]/30 shadow-2xl">
+                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-black/10 dark:border-white/10">
+                            <span class="text-xs font-black">إشعارات الإدارة</span>
+                            <button onclick="markAllAdminNotifsRead()" class="text-[11px] font-bold text-[#c94717]">مقروء</button>
+                        </div>
+                        <div id="adminNotifList" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+                    </div>
+                </div>
+
+                <button onclick="toggleTheme()" class="glass-icon-btn w-9 h-9 rounded-full nav-pill flex items-center justify-center text-xs"><i id="themeIcon2" class="fa-solid fa-moon"></i></button>
+                <a href="index.html" class="nav-pill px-3 py-2 rounded-full text-xs font-extrabold">الموقع</a>
+                <button onclick="logoutAdmin()" class="bg-rose-600 text-white px-3 py-2 rounded-full text-xs font-extrabold">خروج</button>
+            </div>
+        </header>
+
+        <div class="flex-1 flex gap-3 sm:gap-5 p-3 sm:p-5 max-w-[1600px] w-full mx-auto items-start relative">
+            <!-- القائمة الجانبية الزجاجية بالأيقونات وتفرعاتها (لا تؤثر على عرض الصفحة) -->
+            <aside id="adminGlassSidebar" class="admin-glass-sidebar glass-panel-strong rounded-3xl p-2 flex flex-col justify-between shrink-0 sticky top-20 border border-[#c94717]/25 z-30">
+                <div class="space-y-1">
+                    <!-- 1. الطلبات الواردة وتفرعاتها -->
+                    <div class="sidebar-group">
+                        <button id="sideBtn_requests" onclick="handleSidebarParentClick('requests', 'reqSubMenu', this)" data-tooltip="الطلبات الواردة" class="sidebar-nav-item active w-full flex items-center justify-between p-2 rounded-2xl text-xs font-extrabold">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-inbox"></i></span>
+                                <span class="sidebar-label">الطلبات الواردة</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down sidebar-chevron text-[10px] opacity-70"></i>
+                        </button>
+                        <div id="reqSubMenu" class="sidebar-submenu hidden mr-2 pr-2 border-r border-[#c94717]/35 space-y-1 mt-1">
+                            <button type="button" onclick="selectAdminSubBranch('requests', 'all')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">جميع الطلبات</button>
+                            <button type="button" onclick="selectAdminSubBranch('requests', 'ads')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">طلبات الإعلانات</button>
+                            <button type="button" onclick="selectAdminSubBranch('requests', 'cars')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">طلبات السيارات</button>
+                            <button type="button" onclick="selectAdminSubBranch('requests', 'realestate')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">البيوت والعقارات</button>
+                            <button type="button" onclick="selectAdminSubBranch('requests', 'fee')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[#c94717]">أجور نشر</button>
+                            <button type="button" onclick="selectAdminSubBranch('requests', 'services')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">المهن</button>
+                            <button type="button" onclick="selectAdminSubBranch('requests', 'tips')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">النصائح</button>
+                        </div>
+                    </div>
+
+                    <!-- 2. العروض والمثبتة وتفرعاتها -->
+                    <div class="sidebar-group">
+                        <button id="sideBtn_active" onclick="handleSidebarParentClick('active', 'actSubMenu', this)" data-tooltip="العروض والمثبتة" class="sidebar-nav-item w-full flex items-center justify-between p-2 rounded-2xl text-xs font-extrabold">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-layer-group"></i></span>
+                                <span class="sidebar-label">العروض والمثبتة</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down sidebar-chevron text-[10px] opacity-70"></i>
+                        </button>
+                        <div id="actSubMenu" class="sidebar-submenu hidden mr-2 pr-2 border-r border-[#c94717]/35 space-y-1 mt-1">
+                            <button type="button" onclick="selectAdminSubBranch('active', 'all')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">جميع العروض</button>
+                            <button type="button" onclick="selectAdminSubBranch('active', 'cars')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">السيارات</button>
+                            <button type="button" onclick="selectAdminSubBranch('active', 'realestate')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">البيوت والعقارات</button>
+                            <button type="button" onclick="selectAdminSubBranch('active', 'laqta')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[#c94717]">لقطة / مميز</button>
+                            <button type="button" onclick="selectAdminSubBranch('active', 'fee')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-[#c94717]">أجور نشر</button>
+                            <button type="button" onclick="selectAdminSubBranch('active', 'sold')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-emerald-500">المباع</button>
+                            <button type="button" onclick="selectAdminSubBranch('active', 'hidden')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">المخفية</button>
+                            <button type="button" onclick="selectAdminSubBranch('active', 'services')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">المهن</button>
+                            <button type="button" onclick="selectAdminSubBranch('active', 'tips')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">النصائح</button>
+                            <button type="button" onclick="selectAdminSubBranch('active', 'admin_added')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">المضافة من الأدمن</button>
+                        </div>
+                    </div>
+
+                    <!-- 3. إضافة مباشرة -->
+                    <button id="sideBtn_direct_add" onclick="switchAdminTab('direct_add', this)" data-tooltip="+ إضافة مباشرة" class="sidebar-nav-item w-full flex items-center gap-2.5 p-2 rounded-2xl text-xs font-extrabold">
+                        <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-circle-plus"></i></span>
+                        <span class="sidebar-label">+ إضافة مباشرة</span>
+                    </button>
+
+                    <!-- 4. تفاصيل العروض -->
+                    <button id="sideBtn_listing_fields" onclick="switchAdminTab('listing_fields', this)" data-tooltip="تفاصيل العروض" class="sidebar-nav-item w-full flex items-center gap-2.5 p-2 rounded-2xl text-xs font-extrabold">
+                        <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-list-check"></i></span>
+                        <span class="sidebar-label">تفاصيل العروض</span>
+                    </button>
+
+                    <!-- 5. إدارة الإعلانات -->
+                    <button id="sideBtn_promos" onclick="switchAdminTab('promos', this)" data-tooltip="إدارة الإعلانات" class="sidebar-nav-item w-full flex items-center gap-2.5 p-2 rounded-2xl text-xs font-extrabold">
+                        <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-bullhorn"></i></span>
+                        <span class="sidebar-label">إدارة الإعلانات</span>
+                    </button>
+
+                    <!-- 6. الزوار والحسابات وتفرعاتها -->
+                    <div class="sidebar-group">
+                        <button id="sideBtn_users" onclick="handleSidebarParentClick('users', 'usersSubMenu', this)" data-tooltip="الزوار والحسابات" class="sidebar-nav-item w-full flex items-center justify-between p-2 rounded-2xl text-xs font-extrabold">
+                            <span class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-users"></i></span>
+                                <span class="sidebar-label">الزوار والحسابات</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down sidebar-chevron text-[10px] opacity-70"></i>
+                        </button>
+                        <div id="usersSubMenu" class="sidebar-submenu hidden mr-2 pr-2 border-r border-[#c94717]/35 space-y-1 mt-1">
+                            <button type="button" onclick="selectAdminUserBranch('active')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">الحسابات والموقوفة</button>
+                            <button type="button" onclick="selectAdminUserBranch('deleted')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">الحسابات المحذوفة</button>
+                            <button type="button" onclick="selectAdminUserBranch('guests')" class="sidebar-sub-item w-full text-right px-2.5 py-1.5 rounded-xl text-[11px] font-bold">الزوار</button>
+                        </div>
+                    </div>
+
+                    <!-- 7. المشرفون والصلاحيات -->
+                    <button id="sideBtn_supervisors" onclick="switchAdminTab('supervisors', this)" data-tooltip="المشرفون والصلاحيات" class="sidebar-nav-item w-full flex items-center gap-2.5 p-2 rounded-2xl text-xs font-extrabold">
+                        <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-user-shield"></i></span>
+                        <span class="sidebar-label">المشرفون والصلاحيات</span>
+                    </button>
+
+                    <!-- 8. إعدادات الموقع -->
+                    <button id="sideBtn_cms" onclick="switchAdminTab('cms', this)" data-tooltip="إعدادات الموقع" class="sidebar-nav-item w-full flex items-center gap-2.5 p-2 rounded-2xl text-xs font-extrabold">
+                        <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-gear"></i></span>
+                        <span class="sidebar-label">إعدادات الموقع</span>
+                    </button>
+
+                    <!-- 9. معاينة الموقع -->
+                    <button id="sideBtn_preview" onclick="switchAdminTab('preview', this)" data-tooltip="معاينة الموقع" class="sidebar-nav-item w-full flex items-center gap-2.5 p-2 rounded-2xl text-xs font-extrabold">
+                        <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-eye"></i></span>
+                        <span class="sidebar-label">معاينة الموقع</span>
+                    </button>
+
+                    <!-- 10. سجل العمليات -->
+                    <button id="sideBtn_audit" onclick="switchAdminTab('audit', this)" data-tooltip="سجل العمليات" class="sidebar-nav-item w-full flex items-center gap-2.5 p-2 rounded-2xl text-xs font-extrabold">
+                        <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-clock-rotate-left"></i></span>
+                        <span class="sidebar-label">سجل العمليات</span>
+                    </button>
+                </div>
+
+                <div class="pt-2.5 mt-2.5 border-t border-black/10 dark:border-white/10">
+                    <button type="button" onclick="toggleAdminSidebar()" data-tooltip="توسيع / طي القائمة" class="sidebar-nav-item w-full flex items-center gap-2.5 p-2 rounded-2xl text-xs font-extrabold opacity-80">
+                        <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center shrink-0"><i id="sidebarArrowIcon" class="fa-solid fa-angles-left"></i></span>
+                        <span class="sidebar-label">طي القائمة</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- المحتوى الرئيسي للوحة الإدارة -->
+            <main class="flex-1 min-w-0 space-y-5">
+                <!-- 4 مربعات إحصائية ثابتة دائماً -->
+                <div id="adminStatsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="glass-panel p-4 rounded-3xl">
+                        <div class="text-xs opacity-70 font-bold">بانتظار الموافقة</div>
+                        <div id="admStatPending" class="text-2xl sm:text-3xl font-black text-amber-500 font-en mt-1">0</div>
+                    </div>
+                    <div class="glass-panel p-4 rounded-3xl">
+                        <div class="text-xs opacity-70 font-bold">العروض المنشورة</div>
+                        <div id="admStatActive" class="text-2xl sm:text-3xl font-black text-emerald-500 font-en mt-1">0</div>
+                    </div>
+                    <div id="admStatViewsCard" class="glass-panel p-4 rounded-3xl">
+                        <div class="text-xs opacity-70 font-bold">المشاهدات والأجهزة</div>
+                        <div id="admStatViews" class="text-2xl sm:text-3xl font-black text-[#c94717] font-en mt-1">0</div>
+                        <div id="admStatUniqueDevices" class="text-[11px] opacity-65 font-bold mt-1">أجهزة فريدة: 0</div>
+                    </div>
+                    <div id="admStatUsersCard" class="glass-panel p-4 rounded-3xl">
+                        <div class="text-xs opacity-70 font-bold">الحسابات المسجلة</div>
+                        <div id="admStatUsers" class="text-2xl sm:text-3xl font-black font-en mt-1">0</div>
+                        <div id="admStatVisitorsCount" class="text-[11px] opacity-65 font-bold mt-1">زوار: 0</div>
+                    </div>
+                </div>
+
+                <!-- تبويب 1: الطلبات الواردة -->
+                <div id="tab_requests" class="admin-tab space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-lg font-black">طلبات الموقع الواردة</h2>
+                        <div class="flex flex-wrap gap-1.5 p-1 rounded-2xl glass-panel text-xs font-extrabold">
+                            <button onclick="switchReqSubTab('all', this)" class="req-sub-btn nav-pill active px-3.5 py-1.5 rounded-full">جميع الطلبات</button>
+                            <button onclick="switchReqSubTab('ads', this)" class="req-sub-btn nav-pill px-3.5 py-1.5 rounded-full">طلبات الإعلانات</button>
+                            <button onclick="switchReqSubTab('cars', this)" class="req-sub-btn nav-pill px-3.5 py-1.5 rounded-full">طلبات السيارات</button>
+                            <button onclick="switchReqSubTab('realestate', this)" class="req-sub-btn nav-pill px-3.5 py-1.5 rounded-full">البيوت والعقارات</button>
+                            <button onclick="switchReqSubTab('fee', this)" class="req-sub-btn nav-pill px-3.5 py-1.5 rounded-full text-[#c94717]">أجور نشر</button>
+                            <button onclick="switchReqSubTab('services', this)" class="req-sub-btn nav-pill px-3.5 py-1.5 rounded-full">المهن</button>
+                            <button onclick="switchReqSubTab('tips', this)" class="req-sub-btn nav-pill px-3.5 py-1.5 rounded-full">النصائح</button>
+                        </div>
+                    </div>
+                    <div id="pendingListContainer" class="space-y-3"></div>
+                </div>
+
+                <!-- تبويب 2: العروض والمثبتة (عناوين قابلة للتوسيع + تعديل مدمج داخل البطاقة) -->
+                <div id="tab_active" class="admin-tab hidden space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-lg font-black">العروض والمثبتة</h2>
+                        <div class="flex items-center gap-2">
+                            <div class="relative">
+                                <input type="text" id="adminListingCodeSearch" oninput="renderAdminDashboard()" placeholder="بحث بالكود (مثال: SB-101)..." class="glass-input py-1.5 pr-8 pl-3 text-xs font-en w-48 sm:w-56">
+                                <i class="fa-solid fa-barcode absolute right-2.5 top-1/2 -translate-y-1/2 text-[#c94717] text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 p-1 rounded-2xl glass-panel text-xs font-extrabold">
+                        <button onclick="switchActiveSubTab('all', this)" class="act-sub-btn nav-pill active px-3.5 py-1.5 rounded-full">جميع العروض</button>
+                        <button onclick="switchActiveSubTab('cars', this)" class="act-sub-btn nav-pill px-3.5 py-1.5 rounded-full">السيارات</button>
+                        <button onclick="switchActiveSubTab('realestate', this)" class="act-sub-btn nav-pill px-3.5 py-1.5 rounded-full">البيوت والعقارات</button>
+                        <button onclick="switchActiveSubTab('laqta', this)" class="act-sub-btn nav-pill px-3.5 py-1.5 rounded-full text-[#c94717]">لقطة / مميز</button>
+                        <button onclick="switchActiveSubTab('fee', this)" class="act-sub-btn nav-pill px-3.5 py-1.5 rounded-full text-[#c94717]">أجور نشر</button>
+                        <button onclick="switchActiveSubTab('sold', this)" class="act-sub-btn nav-pill px-3.5 py-1.5 rounded-full text-emerald-500">المباع</button>
+                        <button onclick="switchActiveSubTab('hidden', this)" class="act-sub-btn nav-pill px-3.5 py-1.5 rounded-full">المخفية</button>
+                        <button onclick="switchActiveSubTab('services', this)" class="act-sub-btn nav-pill px-3.5 py-1.5 rounded-full">المهن</button>
+                        <button onclick="switchActiveSubTab('tips', this)" class="act-sub-btn nav-pill px-3.5 py-1.5 rounded-full">النصائح</button>
+                        <button onclick="switchActiveSubTab('admin_added', this)" class="act-sub-btn nav-pill px-3.5 py-1.5 rounded-full">المضافة من الأدمن</button>
+                    </div>
+
+                    <div id="activeListContainer" class="space-y-2.5"></div>
+                </div>
+
+                <!-- تبويب 3: إضافة مباشرة -->
+                <div id="tab_direct_add" class="admin-tab hidden space-y-4">
+                    <div class="glass-panel p-5 sm:p-6 rounded-3xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-lg font-black text-[#c94717]">إضافة عروض ومهن ونصائح مباشرة</h2>
+                                <p class="text-xs opacity-70">يُنشر مباشرة مع توليد كود تلقائي وتسجيل اسم الأدمن المنفّذ</p>
+                            </div>
+                            <select id="dir_type" onchange="toggleDirectAddFields()" class="glass-input font-extrabold">
+                                <option value="cars">سيارات</option>
+                                <option value="realestate">عقارات</option>
+                                <option value="services">مهنة / خدمة</option>
+                                <option value="tips">نصيحة</option>
+                            </select>
+                        </div>
+
+                        <form onsubmit="submitDirectAdminItem(event)" class="space-y-3.5">
+                            <div id="dir_listingFields" class="space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">عنوان العرض</label>
+                                        <input type="text" id="dir_title" placeholder="عنوان العرض" class="glass-input w-full">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">السعر ($)</label>
+                                        <input type="number" id="dir_price" placeholder="السعر ($)" class="glass-input w-full font-en">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">نظام النشر</label>
+                                        <select id="dir_publishMode" class="glass-input w-full">
+                                            <option value="commission">عمولة</option>
+                                            <option value="fee">أجور نشر</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div id="dirDynamicCustomFields" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-2xl glass-panel border border-[#c94717]/20"></div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">اسم المالك</label>
+                                        <input type="text" id="dir_ownerName" placeholder="اسم المالك" class="glass-input w-full">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">رقم هاتف المالك</label>
+                                        <input type="text" id="dir_ownerPhone" inputmode="numeric" oninput="enforceDigitsOnly(this)" placeholder="رقم الهاتف (أرقام فقط)" class="glass-input w-full font-en">
+                                    </div>
+                                </div>
+
+                                <div class="glass-panel p-3.5 rounded-2xl space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <label class="text-xs font-extrabold">صور العرض (حتى 10 صور، ويمكن تحديد الصورة الأساسية)</label>
+                                        <span id="dirImagesCountBadge" class="text-[11px] font-bold text-[#c94717]">0 / 10 صور</span>
+                                    </div>
+                                    <input type="file" id="dir_imagesInput" accept="image/*" multiple onchange="handleAdminDirectImagesUpload(this)" class="glass-input w-full text-xs">
+                                    <div id="dirImagesPreviewGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+                                </div>
+
+                                <label class="flex items-center gap-2 text-xs font-bold">
+                                    <input type="checkbox" id="dir_isUrgent" class="accent-[#c94717] w-4 h-4">
+                                    <span>تثبيت كعرض لقطة / مميز</span>
+                                </label>
+
+                                <div>
+                                    <label class="block text-xs font-extrabold mb-1">تفاصيل إضافية</label>
+                                    <textarea id="dir_desc" rows="2" placeholder="تفاصيل إضافية..." class="glass-input w-full"></textarea>
+                                </div>
+                            </div>
+
+                            <div id="dir_serviceFields" class="hidden space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">تصنيف المهنة</label>
+                                        <select id="dir_srv_category" class="glass-input w-full">
+                                            <option value="cars">مهن السيارات</option>
+                                            <option value="realestate">مهن العقارات</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">اسم المركز أو الفني</label>
+                                        <input type="text" id="dir_srv_name" placeholder="اسم المركز أو الفني" class="glass-input w-full">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">التخصص / المهنة</label>
+                                        <input type="text" id="dir_srv_job" placeholder="التخصص / المهنة" class="glass-input w-full">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">المحافظة والعنوان</label>
+                                        <input type="text" id="dir_srv_city" placeholder="المحافظة والعنوان" class="glass-input w-full">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">رقم الهاتف</label>
+                                        <input type="text" id="dir_srv_phone" inputmode="numeric" oninput="enforceDigitsOnly(this)" placeholder="رقم الهاتف" class="glass-input w-full font-en">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold mb-1">تفاصيل إضافية</label>
+                                    <textarea id="dir_srv_details" rows="2" placeholder="تفاصيل الخدمات والخبرات..." class="glass-input w-full"></textarea>
+                                </div>
+                            </div>
+
+                            <div id="dir_tipFields" class="hidden space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">تصنيف النصيحة</label>
+                                        <select id="dir_tip_cat" class="glass-input w-full">
+                                            <option value="cars">نصيحة سيارات</option>
+                                            <option value="realestate">نصيحة عقارات</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold mb-1">عنوان النصيحة</label>
+                                        <input type="text" id="dir_tip_title" placeholder="عنوان النصيحة" class="glass-input w-full">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold mb-1">محتوى النصيحة</label>
+                                    <textarea id="dir_tip_body" rows="3" placeholder="نص النصيحة..." class="glass-input w-full"></textarea>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="brand-accent-bg font-extrabold px-6 py-3 rounded-full text-xs shadow-lg">نشر مباشرة وحفظ</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- تبويب 4: قسم تفاصيل العروض (عناوين قابلة للطي/التوسيع + ربط بالفلترة والإضافة والعرض) -->
+                <div id="tab_listing_fields" class="admin-tab hidden space-y-4">
+                    <div class="glass-panel p-5 sm:p-6 rounded-3xl border border-[#c94717]/30 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-lg font-black text-[#c94717]">تفاصيل العروض والمواصفات الديناميكية</h2>
+                                <p class="text-xs opacity-70 mt-0.5">القسم ثابت (سيارات / عقارات)، نظام النشر ثابت (عمولة / أجور نشر)، والسعر يظهر للفلترة من - إلى؛ وأضف هنا كل التفاصيل الأخرى لتظهر في الفلترة، إضافة العرض، والعرض</p>
+                            </div>
+                            <select id="filterAdminMarketSelect" onchange="renderAdminFiltersManager()" class="glass-input font-extrabold text-xs">
+                                <option value="cars">سيارات</option>
+                                <option value="realestate">عقارات</option>
+                            </select>
+                        </div>
+
+                        <div class="glass-panel-strong p-4 rounded-2xl space-y-3 border border-white/10">
+                            <div class="text-xs font-black">إضافة مربع تفاصيل جديد</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold opacity-75 mb-1">اسم المربع (مثال: نوع السيارة / الممشى / الغرف)</label>
+                                    <input type="text" id="new_flt_label" placeholder="اكتب اسم المربع هنا..." class="glass-input w-full text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold opacity-75 mb-1">طبيعة المربع</label>
+                                    <select id="new_flt_type" onchange="toggleNewFilterOptionsBox()" class="glass-input w-full text-xs">
+                                        <option value="text">كتابة (نص)</option>
+                                        <option value="number">رقم</option>
+                                        <option value="select">قائمة منسدلة (خيارات)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold opacity-75 mb-1">حالة الإجابة</label>
+                                    <select id="new_flt_required" class="glass-input w-full text-xs">
+                                        <option value="1">إجباري على المستخدم</option>
+                                        <option value="0">اختياري</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="new_flt_options_wrapper" class="hidden glass-panel p-3.5 rounded-2xl space-y-2.5 border border-[#c94717]/25">
+                                <div class="text-xs font-extrabold text-[#c94717]">خيارات القائمة المنسدلة</div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="new_flt_option_input" placeholder="اكتب اسم الخيار ثم اضغط إضافة..." class="glass-input flex-1 text-xs">
+                                    <button type="button" onclick="addTempFilterOption()" class="brand-accent-bg px-4 py-2 rounded-xl text-xs font-extrabold">+ إضافة خيار</button>
+                                </div>
+                                <div id="new_flt_options_chips" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <button type="button" onclick="createNewSearchFilter()" class="brand-accent-bg font-extrabold px-5 py-2.5 rounded-full text-xs shadow">
+                                + حفظ وإضافة المربع إلى الموقع
+                            </button>
+                        </div>
+
+                        <div id="adminFiltersListContainer" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- تبويب 5: إدارة الإعلانات (طرق دفع ديناميكية + إعلانات بعناوين قابلة للتوسيع والتعديل والحذف) -->
+                <div id="tab_promos" class="admin-tab hidden space-y-6">
+                    <div class="glass-panel-strong p-5 sm:p-6 rounded-3xl border-2 border-[#c94717]/45 shadow-xl space-y-4">
+                        <div class="flex items-center gap-2.5 pb-3 border-b border-black/10 dark:border-white/10">
+                            <span class="w-9 h-9 rounded-2xl brand-accent-bg flex items-center justify-center shadow">
+                                <i class="fa-solid fa-sliders"></i>
+                            </span>
+                            <div>
+                                <h3 class="text-base font-black text-[#c94717]">إعدادات مدد الإعلانات، الأسعار، التكرار، وطرق الدفع</h3>
+                                <p class="text-[11px] opacity-70">تحكم بالباقات، أضف أو احذف أو عدّل طرق الدفع (شام كاش، كاش، أو أي طريقة جديدة)، وعدّل بيانات شام كاش</p>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel p-4 rounded-2xl space-y-3">
+                            <div class="text-xs font-black">باقات المدد والأسعار المعروضة للمستخدمين</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+                                <div>
+                                    <label class="block text-[11px] font-bold opacity-75 mb-1">اسم الباقة</label>
+                                    <input type="text" id="new_pkg_label" placeholder="مثال: باقة 6 ساعات" class="glass-input w-full text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold opacity-75 mb-1">المدة (بالساعات)</label>
+                                    <input type="number" id="new_pkg_hours" min="1" placeholder="6" class="glass-input w-full font-en text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold opacity-75 mb-1">السعر ($)</label>
+                                    <input type="number" id="new_pkg_price" min="0" placeholder="50" class="glass-input w-full font-en text-xs">
+                                </div>
+                                <button type="button" onclick="addPromoPackageItem()" class="brand-accent-bg py-2.5 px-4 rounded-xl text-xs font-extrabold">+ إضافة باقة</button>
+                            </div>
+                            <div id="adminPromoPackagesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1"></div>
+                        </div>
+
+                        <!-- إدارة طرق الدفع (إضافة / تعديل / حذف) -->
+                        <div class="glass-panel p-4 rounded-2xl space-y-3 border border-[#c94717]/20">
+                            <div class="text-xs font-black text-[#c94717]">طرق الدفع المتاحة للمستخدمين (الإعلانات وأجور النشر)</div>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="text" id="new_pay_name" placeholder="اسم طريقة الدفع (مثال: حوالة بنكية / شام كاش / كاش)" class="glass-input flex-1 min-w-[200px] text-xs">
+                                <input type="text" id="new_pay_note" placeholder="ملاحظة أو رقم/حساب (اختياري)" class="glass-input flex-1 min-w-[180px] text-xs">
+                                <button type="button" onclick="addPaymentMethodItem()" class="brand-accent-bg px-4 py-2 rounded-xl text-xs font-extrabold">+ إضافة طريقة دفع</button>
+                            </div>
+                            <div id="adminPaymentMethodsList" class="space-y-2"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">سعر التكرار الإضافي ($ لكل تكرار)</label>
+                                <input type="number" id="cfg_repeatExtraPrice" min="0" class="glass-input w-full font-en">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">حساب / رقم شام كاش (ShamCash)</label>
+                                <input type="text" id="cfg_shamcashAcc" placeholder="حساب أو رقم شام كاش" class="glass-input w-full">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">صورة QR حساب شام كاش</label>
+                                <input type="file" accept="image/*" onchange="handleFileToDataUrl(this, 'cfg_shamcashQrData')" class="glass-input w-full text-xs">
+                                <input type="hidden" id="cfg_shamcashQrData">
+                            </div>
+                        </div>
+
+                        <button onclick="savePromoPricingConfig()" class="brand-accent-bg font-extrabold px-6 py-2.5 rounded-full text-xs shadow">حفظ إعدادات الباقات والأسعار والدفع</button>
+                    </div>
+
+                    <div class="glass-panel p-5 rounded-3xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-base font-black text-[#c94717]">إضافة / تعديل إعلان مباشر في الشريط</h3>
+                            <button type="button" onclick="resetPromoAdminForm()" class="nav-pill font-extrabold px-4 py-1.5 rounded-full text-xs">تفريغ الحقول</button>
+                        </div>
+
+                        <form onsubmit="saveAdminPromoBanner(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <input type="hidden" id="promo_edit_id">
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">تفاصيل / عنوان الإعلان</label>
+                                <input type="text" id="adm_promo_title" required placeholder="تفاصيل / عنوان الإعلان" class="glass-input w-full">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">مدة الإعلان (بالساعات)</label>
+                                <input type="number" id="adm_promo_durationHours" min="1" value="48" required class="glass-input w-full font-en">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">عدد مرات التكرار</label>
+                                <input type="number" id="adm_promo_repeatWeight" min="1" max="10" value="1" required class="glass-input w-full font-en">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">سرعة حركة الشريط (ثانية)</label>
+                                <input type="number" id="adm_promo_intervalSec" min="3" max="120" value="16" required class="glass-input w-full font-en">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">نوع العرض (مثبت واحد فقط أو متحرك)</label>
+                                <select id="adm_promo_pinned" class="glass-input w-full">
+                                    <option value="0">متحرك في الشريط</option>
+                                    <option value="1">مثبت (إعلان مثبت واحد فقط)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">رابط أو رقم عند النقر (اختياري)</label>
+                                <input type="text" id="adm_promo_link" placeholder="اتركه فارغاً لعدم الفتح عند النقر" class="glass-input w-full">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-extrabold mb-1">صورة الإعلان</label>
+                                <input type="file" id="adm_promo_imgFile" accept="image/*" onchange="handleFileToDataUrl(this, 'adm_promo_imgData')" class="glass-input w-full text-xs">
+                                <input type="hidden" id="adm_promo_imgData">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="submit" class="w-full brand-accent-bg font-extrabold py-2.5 px-6 rounded-full text-xs">حفظ الإعلان</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h3 class="text-base font-black">طلبات "ضع إعلانك هنا" الواردة</h3>
+                        <div id="promoOrdersAdminList" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h3 class="text-base font-black">الإعلانات الحالية (عناوين قابلة للتوسيع والتعديل والحذف)</h3>
+                        <div id="promoBannersAdminList" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- تبويب 6: الزوار والحسابات (مع تعديل اسم المستخدم أيضاً) -->
+                <div id="tab_users" class="admin-tab hidden space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 class="text-lg font-black">إدارة الحسابات والزوار</h2>
+                        <div class="flex gap-1.5 p-1 rounded-full glass-panel text-xs font-extrabold">
+                            <button onclick="switchUserSubTab('active')" id="uSubTab_active" class="nav-pill active px-4 py-1.5 rounded-full">الحسابات والموقوفة</button>
+                            <button onclick="switchUserSubTab('deleted')" id="uSubTab_deleted" class="nav-pill px-4 py-1.5 rounded-full">الحسابات المحذوفة</button>
+                            <button onclick="switchUserSubTab('guests')" id="uSubTab_guests" class="nav-pill px-4 py-1.5 rounded-full">الزوار</button>
+                        </div>
+                    </div>
+
+                    <div id="usersActivePanel" class="space-y-2.5"></div>
+                    <div id="usersDeletedPanel" class="hidden space-y-2.5"></div>
+                    <div id="usersGuestsPanel" class="hidden space-y-2.5"></div>
+                </div>
+
+                <!-- تبويب 7: قسم المشرفين والصلاحيات (مع تعديل كلمة السر لجميع الحسابات بما فيها المدراء الأساسيين) -->
+                <div id="tab_supervisors" class="admin-tab hidden space-y-6">
+                    <div class="glass-panel p-5 sm:p-6 rounded-3xl border border-[#c94717]/30 space-y-4">
+                        <div>
+                            <h2 class="text-lg font-black text-[#c94717]">إدارة المشرفين وصلاحيات لوحة التحكم</h2>
+                            <p class="text-xs opacity-70 mt-0.5">أنشئ حسابات للمشرفين، حدد صلاحياتهم بدقة، وغيّر كلمة السر لأي حساب بما في ذلك الحسابات الأساسية</p>
+                        </div>
+
+                        <form onsubmit="createOrUpdateSupervisor(event)" class="glass-panel-strong p-4 rounded-2xl space-y-4 border border-white/10">
+                            <input type="hidden" id="sup_edit_id">
+                            <div class="flex items-center justify-between">
+                                <span id="supFormTitle" class="text-xs font-black text-[#c94717]">إنشاء حساب مشرف جديد</span>
+                                <button type="button" onclick="resetSupervisorForm()" class="nav-pill px-3 py-1 rounded-full text-[11px] font-bold">تفريغ النموذج</button>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold mb-1">الاسم الكامل</label>
+                                    <input type="text" id="sup_name" required placeholder="اسم المشرف" class="glass-input w-full text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold mb-1">اسم المستخدم</label>
+                                    <input type="text" id="sup_username" required placeholder="username" class="glass-input w-full font-en text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold mb-1">كلمة السر</label>
+                                    <input type="text" id="sup_pass" required placeholder="كلمة السر" class="glass-input w-full font-en text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold mb-1">نوع الصلاحيات</label>
+                                    <select id="sup_roleMode" onchange="toggleSupervisorPermsMatrix()" class="glass-input w-full text-xs font-extrabold">
+                                        <option value="partial">صلاحيات جزئية (مخصصة)</option>
+                                        <option value="full">صلاحيات كاملة (كالمدير الرئيسي)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="supPermsMatrixBox" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
+                                <div class="glass-panel p-3 rounded-2xl space-y-2 text-xs">
+                                    <div class="font-black text-[#c94717] border-b border-white/10 pb-1">1. قسم الطلبات</div>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="req_view" checked> <span>مشاهدة الطلبات الواردة</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="req_approve"> <span>الموافقة ونشر الطلبات</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="req_reject"> <span>رفض / حذف الطلبات</span></label>
+                                </div>
+
+                                <div class="glass-panel p-3 rounded-2xl space-y-2 text-xs">
+                                    <div class="font-black text-[#c94717] border-b border-white/10 pb-1">2. قسم العروض والمثبتة</div>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="act_view" checked> <span>مشاهدة العروض المنشورة</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="act_edit"> <span>تعديل تفاصيل العروض</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="act_laqta"> <span>تثبيت / إلغاء لقطة ومستعجل</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="act_sold"> <span>تحديد / إلغاء مباع</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="act_hide"> <span>إخفاء / إظهار العرض للمستخدم</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="act_delete"> <span>حذف العروض نهائياً</span></label>
+                                </div>
+
+                                <div class="glass-panel p-3 rounded-2xl space-y-2 text-xs">
+                                    <div class="font-black text-[#c94717] border-b border-white/10 pb-1">3. الإضافة وتفاصيل العروض</div>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="dir_add"> <span>إضافة عروض ومهن ونصائح مباشرة</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="fields_manage"> <span>إدارة مربعات تفاصيل العروض والفلترة</span></label>
+                                </div>
+
+                                <div class="glass-panel p-3 rounded-2xl space-y-2 text-xs">
+                                    <div class="font-black text-[#c94717] border-b border-white/10 pb-1">4. قسم الإعلانات</div>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="promo_view"> <span>مشاهدة الإعلانات وطلباتها</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="promo_manage"> <span>إضافة / اعتماد / تعديل / حذف الإعلانات</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="promo_pricing"> <span>تعديل باقات الأسعار وشام كاش</span></label>
+                                </div>
+
+                                <div class="glass-panel p-3 rounded-2xl space-y-2 text-xs">
+                                    <div class="font-black text-[#c94717] border-b border-white/10 pb-1">5. قسم الزوار والحسابات</div>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="stats_views"> <span>رؤية عدد المشاهدات والأجهزة</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="users_view"> <span>مشاهدة الحسابات والزوار</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="users_manage"> <span>تعديل / إيقاف / حذف الحسابات</span></label>
+                                </div>
+
+                                <div class="glass-panel p-3 rounded-2xl space-y-2 text-xs">
+                                    <div class="font-black text-[#c94717] border-b border-white/10 pb-1">6. الإعدادات والسجلات</div>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="cms_manage"> <span>تعديل إعدادات الموقع وأرقام الواتساب</span></label>
+                                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="sup-perm-chk accent-[#c94717]" data-perm="audit_view"> <span>مشاهدة سجل العمليات الكامل</span></label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="brand-accent-bg font-extrabold px-6 py-2.5 rounded-full text-xs shadow">حفظ حساب المشرف والصلاحيات</button>
+                        </form>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-base font-black">قائمة المشرفين والمدراء وتعديل كلمات السر</h3>
+                        <div id="supervisorsListContainer" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- تبويب 8: إعدادات الموقع (بدون أي قيود حجم للصور أو الفيديوهات) -->
+                <div id="tab_cms" class="admin-tab hidden space-y-6">
+                    <div class="glass-panel p-5 sm:p-6 rounded-3xl border border-[#c94717]/30 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-black text-base text-[#c94717]">شعار المنصة (اللوغو)</h3>
+                                <p class="text-xs opacity-70 mt-0.5">ارفع صورة شعار بأي قياس أو حجم لتظهر متعبأة بالكامل في الهيدر والفوتر ولوحة التحكم</p>
+                            </div>
+                            <img id="cmsLogoPreview" src="sayarto123.png" data-alt-src="C:\Users\User\OneDrive\Desktop\sayarto\sayarto123.png" alt="Logo Preview" class="w-12 h-12 rounded-2xl object-cover bg-[#0f172a] border border-[#c94717]/40" onerror="handleLogoError(this)">
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <input type="file" id="cms_logoFile" accept="image/*" onchange="handleLogoFileUpload(this)" class="glass-input text-xs flex-1 min-w-[220px]">
+                            <input type="hidden" id="cms_logoData">
+                            <button type="button" onclick="saveSiteLogoSetting()" class="brand-accent-bg font-extrabold px-5 py-2.5 rounded-full text-xs">حفظ الشعار الجديد</button>
+                            <button type="button" onclick="resetSiteLogoDefault()" class="nav-pill font-extrabold px-4 py-2.5 rounded-full text-xs">استعادة الافتراضي</button>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-5 sm:p-6 rounded-3xl border border-[#c94717]/30 space-y-4">
+                        <div>
+                            <h3 class="font-black text-base text-[#c94717]">أرقام الواتساب الخاصة بطلبات الشراء (السيارات والعقارات)</h3>
+                            <p class="text-xs opacity-70 mt-0.5">عندما يطلب المستخدم شراء عرض يتم توجيهه إلى الواتساب مع رابط العرض ورمزه</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">رقم واتساب طلبات شراء السيارات</label>
+                                <input type="text" id="cms_carsPurchaseWa" inputmode="numeric" oninput="enforceDigitsOnly(this)" placeholder="مثال: 963900000001" class="glass-input w-full font-en">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">رقم واتساب طلبات شراء العقارات</label>
+                                <input type="text" id="cms_realPurchaseWa" inputmode="numeric" oninput="enforceDigitsOnly(this)" placeholder="مثال: 963900000002" class="glass-input w-full font-en">
+                            </div>
+                        </div>
+                        <button type="button" onclick="savePurchaseWhatsappNumbers()" class="brand-accent-bg font-extrabold px-6 py-2.5 rounded-full text-xs">حفظ أرقام واتساب الشراء</button>
+                    </div>
+
+                    <div class="glass-panel p-5 sm:p-6 rounded-3xl border border-[#c94717]/30 space-y-4">
+                        <div>
+                            <h3 class="font-black text-base text-[#c94717]">التحكم بصور وفيديوهات واجهة المستخدم</h3>
+                            <p class="text-xs opacity-70 mt-0.5">يقبل أي صورة كبيرة أو فيديو (MP4 / WebM / MOV) بدون أي قيود حجم</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="glass-panel p-4 rounded-2xl space-y-2.5">
+                                <div class="font-black text-xs text-[#c94717]">واجهة قسم السيارات (صورة أو فيديو)</div>
+                                <select id="cms_heroCarsType" class="glass-input w-full">
+                                    <option value="image">صورة</option>
+                                    <option value="video">فيديو (MP4 / WebM)</option>
+                                </select>
+                                <input type="file" accept="image/*,video/*" onchange="handleMediaFileUpload(this, 'cms_heroCarsUrl', 'cms_heroCarsType')" class="glass-input w-full text-xs">
+                                <input type="text" id="cms_heroCarsUrl" placeholder="أو ضع رابط مباشر لصورة أو فيديو..." class="glass-input w-full font-en text-xs">
+                            </div>
+
+                            <div class="glass-panel p-4 rounded-2xl space-y-2.5">
+                                <div class="font-black text-xs text-[#c94717]">واجهة قسم العقارات (صورة أو فيديو)</div>
+                                <select id="cms_heroRealType" class="glass-input w-full">
+                                    <option value="image">صورة</option>
+                                    <option value="video">فيديو (MP4 / WebM)</option>
+                                </select>
+                                <input type="file" accept="image/*,video/*" onchange="handleMediaFileUpload(this, 'cms_heroRealUrl', 'cms_heroRealType')" class="glass-input w-full text-xs">
+                                <input type="text" id="cms_heroRealUrl" placeholder="أو ضع رابط مباشر لصورة أو فيديو..." class="glass-input w-full font-en text-xs">
+                            </div>
+                        </div>
+
+                        <button onclick="saveHeroMediaSettings()" class="brand-accent-bg font-extrabold px-6 py-2.5 rounded-full text-xs">حفظ وسائط الواجهة</button>
+                    </div>
+
+                    <div class="glass-panel p-5 sm:p-6 rounded-3xl space-y-5">
+                        <h3 class="font-black text-base text-[#c94717]">أرقام الواتساب في التذييل، الكليشة، والروابط</h3>
+
+                        <div>
+                            <label class="block text-xs font-extrabold mb-1">الكليشة التعريفية أسفل النص</label>
+                            <textarea id="cms_footerTagline" rows="2" class="glass-input w-full"></textarea>
+                        </div>
+
+                        <div class="glass-panel p-4 rounded-2xl space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-black">أرقام الواتساب المعروضة أسفل الموقع</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <input type="text" id="new_wa_label" placeholder="اسم القسم" class="glass-input text-xs py-1.5">
+                                    <input type="text" id="new_wa_number" inputmode="numeric" oninput="enforceDigitsOnly(this)" placeholder="رقم الواتساب" class="glass-input font-en text-xs py-1.5">
+                                    <button type="button" onclick="addWhatsappNumberItem()" class="brand-accent-bg px-4 py-1.5 rounded-full text-xs font-extrabold">+ إضافة رقم</button>
+                                </div>
+                            </div>
+                            <div id="adminWhatsappList" class="space-y-2"></div>
+                        </div>
+
+                        <div class="glass-panel p-4 rounded-2xl space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-black">المنصات والروابط الرسمية</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <input type="text" id="new_soc_name" placeholder="اسم المنصة" class="glass-input text-xs py-1.5">
+                                    <input type="text" id="new_soc_url" placeholder="رابط المنصة https://..." class="glass-input text-xs py-1.5">
+                                    <button type="button" onclick="addSocialLinkItem()" class="brand-accent-bg px-4 py-1.5 rounded-full text-xs font-extrabold">+ إضافة منصة</button>
+                                </div>
+                            </div>
+                            <div id="adminSocialLinksList" class="space-y-2"></div>
+                        </div>
+
+                        <button onclick="saveCmsSettings()" class="brand-accent-bg font-extrabold px-6 py-2.5 rounded-full text-xs">حفظ جميع إعدادات الموقع</button>
+                    </div>
+                </div>
+
+                <!-- تبويب 9: معاينة الموقع -->
+                <div id="tab_preview" class="admin-tab hidden space-y-4">
+                    <div class="glass-panel p-4 rounded-3xl flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-black text-[#c94717]">معاينة الموقع المباشرة</h2>
+                            <p class="text-xs opacity-70">شاهد شكل الموقع وتعديلاتك فوراً</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="refreshSitePreview()" class="nav-pill px-4 py-2 rounded-full text-xs font-extrabold">تحديث المعاينة</button>
+                            <a href="index.html" target="_blank" class="brand-accent-bg px-4 py-2 rounded-full text-xs font-extrabold">فتح في نافذة جديدة</a>
+                        </div>
+                    </div>
+                    <div class="glass-panel-strong rounded-3xl overflow-hidden border border-white/15">
+                        <iframe id="sitePreviewFrame" src="index.html" class="w-full h-[78vh] bg-transparent"></iframe>
+                    </div>
+                </div>
+
+                <!-- تبويب 10: سجل العمليات -->
+                <div id="tab_audit" class="admin-tab hidden space-y-4">
+                    <h2 class="text-lg font-black">سجل العمليات التفصيلي (باسم من قام بكل عملية)</h2>
+                    <div id="auditLogsContainer" class="space-y-2.5"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- عارض الصور المكبر -->
+    <div id="imageLightboxModal" onclick="closeModal('imageLightboxModal')" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md z-[120] flex items-center justify-center p-4">
+        <button type="button" onclick="closeModal('imageLightboxModal')" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/15 text-white font-black flex items-center justify-center">✕</button>
+        <img id="lightboxPreviewImg" src="" alt="معاينة مكبرة" onclick="event.stopPropagation()" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl border border-white/20">
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
